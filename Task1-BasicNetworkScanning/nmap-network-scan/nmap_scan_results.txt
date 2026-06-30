@@ -1,0 +1,182 @@
+=== NMAP SCAN RESULTS ===
+Target: 192.168.2.211
+Scanner Host: Kali Linux (toothless@kali), IP 192.168.149.128
+Nmap Version: 7.99
+Date: 2026-07-01
+
+------------------------------------------------------------
+1. INSTALLATION CHECK (nmap --version)
+------------------------------------------------------------
+Nmap version 7.99 ( https://nmap.org )
+Platform: x86_64-pc-linux-gnu
+Compiled with: liblua-5.4.8 openssl-3.6.3 libssh2-1.11.1 libz-1.3.1
+libpcre2-10.46 libpcap-1.10.6 nmap-libdnet-1.18.0 ipv6
+Available nsock engines: epoll poll select
+
+------------------------------------------------------------
+2. BASIC SCAN (nmap 192.168.2.211)
+------------------------------------------------------------
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-07-01 00:10 +0600
+Nmap scan report for 192.168.2.211
+Host is up (0.0081s latency).
+Not shown: 991 filtered tcp ports (no-response)
+
+PORT      STATE  SERVICE
+135/tcp   open   msrpc
+139/tcp   open   netbios-ssn
+445/tcp   open   microsoft-ds
+902/tcp   open   iss-realsecure
+912/tcp   open   apex-mesh
+2179/tcp  open   vmrdp
+6000/tcp  open   X11
+7070/tcp  open   realserver
+12345/tcp open   netbus
+
+Nmap done: 1 IP address (1 host up) scanned in 10.50 seconds
+
+------------------------------------------------------------
+3. SERVICE VERSION SCAN (nmap -sV 192.168.2.211)
+------------------------------------------------------------
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-07-01 00:18 +0600
+Nmap scan report for 192.168.2.211
+Host is up (0.00067s latency).
+Not shown: 993 filtered tcp ports (no-response)
+
+PORT      STATE  SERVICE      VERSION
+135/tcp   open   msrpc        Microsoft Windows RPC
+139/tcp   open   netbios-ssn  Microsoft Windows netbios-ssn
+445/tcp   open   microsoft-ds
+902/tcp   open   ssl/vmware-auth  VMware Authentication Daemon 1.10 (Uses VNC, SOAP)
+6000/tcp  open   X11?
+7070/tcp  open   ssl/realserver?
+12345/tcp open   netbus?
+Service Info: OS: Windows; CPE: cpe:/o:microsoft:windows
+
+Service detection performed. Please report any incorrect results at
+https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 96.74 seconds
+
+------------------------------------------------------------
+4. OS DETECTION SCAN (sudo nmap -O 192.168.2.211)
+------------------------------------------------------------
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-07-01 00:14 +0600
+Nmap scan report for 192.168.2.211
+Host is up (0.00057s latency).
+Not shown: 993 filtered tcp ports (no-response)
+
+PORT      STATE  SERVICE
+135/tcp   open   msrpc
+139/tcp   open   netbios-ssn
+445/tcp   open   microsoft-ds
+902/tcp   open   iss-realsecure
+912/tcp   open   apex-mesh
+2179/tcp  open   vmrdp
+12345/tcp open   netbus
+
+Warning: OSScan results may be unreliable because we could not find at
+least 1 open and 1 closed port
+Device type: general purpose
+Running: Microsoft Windows XP|7|2012
+OS CPE: cpe:/o:microsoft:windows_xp::sp3 cpe:/o:microsoft:windows_7
+        cpe:/o:microsoft:windows_server_2012
+OS details: Microsoft Windows XP SP3 or Windows 7 or Windows Server 2012
+
+OS detection performed. Please report any incorrect results at
+https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 9.89 seconds
+
+------------------------------------------------------------
+5. LOCAL LISTENING PORTS ON SCANNER (sudo ss -tulnp) - for reference
+------------------------------------------------------------
+Netid  State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process
+tcp    LISTEN  0       128     0.0.0.0:22           0.0.0.0:*          sshd
+tcp    LISTEN  0       5       0.0.0.0:8000         0.0.0.0:*          python3
+tcp    LISTEN  0       128     [::]:22              [::]:*             sshd
+
+------------------------------------------------------------
+6. OPEN PORTS & SECURITY ANALYSIS (Target: 192.168.2.211)
+------------------------------------------------------------
+
+Port 135/tcp - MSRPC (Microsoft RPC)
+What it does: Used by Windows for Remote Procedure Call communication
+between processes and services, including remote management functions.
+Security risk: HIGH. Historically a major attack vector (e.g., the
+Blaster worm in 2003 exploited RPC). Should never be exposed to
+untrusted networks; should be blocked at the firewall for anything
+outside a trusted LAN.
+
+Port 139/tcp - NetBIOS-SSN
+What it does: NetBIOS Session Service, used for legacy file/printer
+sharing and name resolution on Windows networks.
+Security risk: HIGH. Often exploited for enumeration (usernames, shares,
+network info) and lateral movement. Should be disabled if not needed,
+or restricted to trusted internal hosts only.
+
+Port 445/tcp - Microsoft-DS (SMB)
+What it does: Direct-hosted SMB, used for Windows file/printer sharing
+without NetBIOS.
+Security risk: CRITICAL. This port has been the entry point for some of
+the most damaging malware ever seen, including WannaCry and NotPetya
+(via the EternalBlue exploit). Must be patched, restricted to internal
+trusted networks, and never exposed to the internet.
+
+Port 902/tcp - VMware Authentication Daemon
+What it does: Confirmed by the service scan as VMware Authentication
+Daemon 1.10, used by VMware Server/ESX management tools (uses VNC/SOAP
+internally).
+Security risk: MEDIUM. Reveals that this is a VMware virtual machine and
+exposes a management interface. Should be restricted to trusted
+management hosts only, not exposed broadly.
+
+Port 912/tcp - Apex-mesh (nmap's guess; commonly VMware's auxiliary
+management port in practice)
+What it does: Paired with port 902 in VMware environments for
+authentication/management traffic.
+Security risk: MEDIUM. Same reasoning as port 902 - part of the
+VMware management surface and should not be open to untrusted hosts.
+
+Port 2179/tcp - VMRDP (Hyper-V/VMware Remote Display Protocol)
+What it does: Used for virtual machine remote display/console access in
+virtualization platforms.
+Security risk: MEDIUM-HIGH. Provides remote console access to the VM. If
+left open with weak credentials, an attacker could gain a console
+session to the machine.
+
+Port 6000/tcp - X11
+What it does: X Window System server port, used for forwarding Linux/
+Unix graphical applications over a network.
+Security risk: HIGH. An unauthenticated or misconfigured X11 server can
+allow an attacker to capture keystrokes, take screenshots, or inject
+input into the display. Should not be exposed without strict access
+control (xhost) and ideally tunneled over SSH instead.
+
+Port 7070/tcp - RealServer (nmap's label; appeared as ssl/realserver in
+service scan)
+What it does: Historically associated with RealNetworks streaming media
+server software.
+Security risk: MEDIUM. Older/unmaintained services on this port are
+frequently linked to known CVEs. If not intentionally running a
+streaming service, this port should be investigated and closed.
+
+Port 12345/tcp - NetBus
+What it does: This port is notorious as the default port for the NetBus
+remote access trojan (a backdoor tool from the late 1990s/2000s). In
+modern environments it's sometimes a false-positive label nmap applies
+based on its built-in port database rather than confirmed malware.
+Security risk: CRITICAL if a real backdoor. Even when it's a false
+positive flagged by nmap's static service list, an open and unexplained
+port at this number warrants immediate investigation to rule out
+malware/backdoor presence on the host.
+
+------------------------------------------------------------
+SUMMARY
+------------------------------------------------------------
+The target (192.168.2.211) is a Windows-based virtual machine (Windows
+XP SP3 / 7 / Server 2012, per OS fingerprint) running inside a VMware
+environment. It exposes multiple high-risk legacy Windows networking
+services (135, 139, 445) alongside VMware management ports (902, 912,
+2179) and an unusual/suspicious port (12345) that should be manually
+investigated. In a real-world environment, none of these ports should
+be reachable from outside a tightly trusted management network, and
+SMB/NetBIOS services in particular should be patched and firewalled
+given their history of critical, wormable exploits.
